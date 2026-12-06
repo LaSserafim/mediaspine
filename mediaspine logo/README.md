@@ -1,10 +1,10 @@
-# MediaSpine — Logo & Health Icons Asset Hub
+# MediaSpine - Logo & Health Icons Asset Hub
 
 This directory contains the official **MediaSpine** logo assets, brand iconography, and clinical health elements derived from the open-source **[Health Icons](https://github.com/resolvetosavelives/healthicons)** project by *Resolve to Save Lives*.
 
 ---
 
-## 📁 Directory Structure
+## Directory Structure
 
 ```text
 mediaspine logo/
@@ -44,7 +44,7 @@ mediaspine logo/
 
 ---
 
-## 🎨 Brand Color Palette
+## Brand Color Palette
 
 | Token | Hex Code | RGB | Purpose |
 | :--- | :--- | :--- | :--- |
@@ -58,7 +58,7 @@ mediaspine logo/
 
 ---
 
-## 💻 Usage Snippets
+## Usage Snippets
 
 ### 1. HTML `<img>` Tag
 ```html
@@ -88,7 +88,7 @@ export function MediaSpineLogo({ variant = "primary", height = 36 }) {
   return (
     <img 
       src={srcMap[variant] || srcMap.primary} 
-      alt="MediaSpine — Posture, measured" 
+      alt="MediaSpine - Posture, measured" 
       style={{ height: `${height}px`, width: 'auto' }} 
     />
   );
@@ -106,7 +106,7 @@ export function MediaSpineLogo({ variant = "primary", height = 36 }) {
 
 ---
 
-## 📜 Credits & License
+## Credits & License
 
 - **Health Icons**: Created by Resolve to Save Lives ([healthicons.org](https://healthicons.org) / [GitHub](https://github.com/resolvetosavelives/healthicons)). Released under [CC0 1.0 Universal (Public Domain)](https://creativecommons.org/publicdomain/zero/1.0/) / MIT.
 - **MediaSpine Brand**: Custom lockups designed for the SpineSafe NGO clinical AI screening platform.

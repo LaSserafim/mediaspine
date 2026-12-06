@@ -1,4 +1,4 @@
-// Vercel Serverless Function — User Feedback Dispatcher
+// Vercel Serverless Function: User Feedback Dispatcher
 // Dispatches user feedback directly to ibnuthyra488@gmail.com via authenticated Gmail SMTP.
 
 import nodemailer from 'nodemailer';

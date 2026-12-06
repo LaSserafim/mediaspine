@@ -1,4 +1,4 @@
-// Vercel Serverless Function — Public Aggregated User Activity Stats
+// Vercel Serverless Function: Public Aggregated User Activity Stats
 // Uses SUPABASE_SERVICE_ROLE_KEY to query user_activity table server-side.
 // Computes Total Users, Weekly Active Users (>= 1 time a week), and Active Today.
 

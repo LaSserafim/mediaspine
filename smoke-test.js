@@ -1,25 +1,25 @@
-// smoke-test.js — MediaSpine Pre-Publish & Regression Verification Script
+// smoke-test.js: MediaSpine Pre-Publish & Regression Verification Script
 import fs from 'fs';
 
 const targetUrl = process.argv[2];
 
 if (targetUrl) {
   // Live remote URL test mode
-  console.log(`🌐 Running Live URL Smoke Test against: ${targetUrl}`);
+  console.log(`Running Live URL Smoke Test against: ${targetUrl}`);
   (async () => {
     try {
       const res = await fetch(targetUrl);
       if (!res.ok) {
-        console.error(`❌ Live page returned status ${res.status}`);
+        console.error(`[FAIL] Live page returned status ${res.status}`);
         process.exit(1);
       }
       const html = await res.text();
       
       // 1. MediaPipe Pose check
       if (html.includes('@mediapipe/pose')) {
-        console.log('✅ [Live] MediaPipe Pose script present');
+        console.log('[PASS] [Live] MediaPipe Pose script present');
       } else {
-        console.error('❌ [Live] MediaPipe Pose script missing');
+        console.error('[FAIL] [Live] MediaPipe Pose script missing');
         process.exit(1);
       }
 
@@ -27,40 +27,40 @@ if (targetUrl) {
       const forbidden = ['facemesh', 'face_mesh', 'stress', 'emotion', 'blink', 'tension', 'browTension'];
       for (const word of forbidden) {
         if (new RegExp(word, 'i').test(html)) {
-          console.error(`❌ [Live] Found forbidden keyword: ${word}`);
+          console.error(`[FAIL] [Live] Found forbidden keyword: ${word}`);
           process.exit(1);
         }
       }
-      console.log('✅ [Live] Zero legacy forbidden keywords');
+      console.log('[PASS] [Live] Zero legacy forbidden keywords');
 
       // 3. API endpoint check
       const apiUrl = targetUrl.replace(/\/$/, '') + '/api/evaluate';
-      console.log(`🔍 Testing live API endpoint: ${apiUrl}`);
+      console.log(`Testing live API endpoint: ${apiUrl}`);
       const apiRes = await fetch(apiUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ payload: 'Neck Deviation Angle: 12.0°, Shoulder Stability: 0.020 range of movement over hold window, Head Stability: 0.030 range of movement over hold window' })
       });
 
-      console.log(`📡 [Live API] Status: ${apiRes.status}`);
+      console.log(`[INFO] [Live API] Status: ${apiRes.status}`);
       if (apiRes.status === 200) {
         const data = await apiRes.json();
         if (data.choices && data.choices[0]?.message?.content) {
-          console.log('✅ [Live API] DeepSeek AI evaluation returned 200 with valid content!');
+          console.log('[PASS] [Live API] DeepSeek AI evaluation returned 200 with valid content');
         }
       } else if (apiRes.status === 429) {
-        console.log('⚠️ [Live API] IP Rate limited (expected if quota exceeded)');
+        console.log('[WARN] [Live API] IP Rate limited (expected if quota exceeded)');
       } else {
         const errText = await apiRes.text();
-        console.error(`❌ [Live API] Status ${apiRes.status}: ${errText}`);
+        console.error(`[FAIL] [Live API] Status ${apiRes.status}: ${errText}`);
         process.exit(1);
       }
 
       const base = targetUrl.replace(/\/$/, '');
       const expect = async (label, path, init, status) => {
         const r = await fetch(base + path, init);
-        if (r.status !== status) { console.error(`❌ [Live API] ${label}: expected ${status}, got ${r.status}`); process.exit(1); }
-        console.log(`✅ [Live API] ${label} -> ${status}`);
+        if (r.status !== status) { console.error(`[FAIL] [Live API] ${label}: expected ${status}, got ${r.status}`); process.exit(1); }
+        console.log(`[PASS] [Live API] ${label} -> ${status}`);
       };
       const post = (body) => ({ method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
       await expect('evaluate rejects empty body', '/api/evaluate', { method: 'POST' }, 400);
@@ -73,9 +73,9 @@ if (targetUrl) {
       await expect('activity GET removed', '/api/activity?user_id=x', {}, 405);
       await expect('favicon served', '/favicon.svg', {}, 200);
 
-      console.log('\n🎉 LIVE SMOKE TEST COMPLETE!');
+      console.log('\nLIVE SMOKE TEST COMPLETE.');
     } catch (err) {
-      console.error('❌ Live test error:', err.message);
+      console.error('[FAIL] Live test error:', err.message);
       process.exit(1);
     }
   })();
@@ -86,10 +86,10 @@ if (targetUrl) {
 
   // Check script tag for Pose
   if (!indexHtml.includes('@mediapipe/pose')) {
-    console.error('❌ Missing MediaPipe Pose script tag in index.html');
+    console.error('[FAIL] Missing MediaPipe Pose script tag in index.html');
     process.exit(1);
   } else {
-    console.log('✅ MediaPipe Pose script tag present');
+    console.log('[PASS] MediaPipe Pose script tag present');
   }
 
   // Check no forbidden keywords
@@ -97,17 +97,17 @@ if (targetUrl) {
   for (const word of forbidden) {
     const re = new RegExp(word, 'i');
     if (re.test(indexHtml)) {
-      console.error(`❌ Found forbidden keyword: ${word}`);
+      console.error(`[FAIL] Found forbidden keyword: ${word}`);
       process.exit(1);
     }
   }
-  console.log('✅ index.html is 100% clean of removed features');
+  console.log('[PASS] index.html is clean of removed features');
   for (const [needle, why] of [['esm.sh', 'runtime CDN import'], ['canvas-confetti', 'unused third-party script'], ['three/webgpu', 'unused WebGPU bundle']]) {
-    if (indexHtml.includes(needle)) { console.error(`❌ index.html still references ${needle} (${why})`); process.exit(1); }
+    if (indexHtml.includes(needle)) { console.error(`[FAIL] index.html still references ${needle} (${why})`); process.exit(1); }
   }
-  if (!/pose\.js"[^>]*integrity="sha384-/.test(indexHtml)) { console.error('❌ pose.js script tag has no SRI integrity'); process.exit(1); }
-  if (!indexHtml.includes('rel="icon"')) { console.error('❌ index.html has no favicon link'); process.exit(1); }
-  console.log('✅ No esm.sh / confetti / three-webgpu; pose.js has SRI; favicon linked');
+  if (!/pose\.js"[^>]*integrity="sha384-/.test(indexHtml)) { console.error('[FAIL] pose.js script tag has no SRI integrity'); process.exit(1); }
+  if (!indexHtml.includes('rel="icon"')) { console.error('[FAIL] index.html has no favicon link'); process.exit(1); }
+  console.log('[PASS] No esm.sh / confetti / three-webgpu; pose.js has SRI; favicon linked');
 
   // Test evaluating in mock DOM
   const makeMockEl = (id = '') => ({
@@ -152,26 +152,26 @@ if (targetUrl) {
   const scriptMatch = indexHtml.match(/<script>([\s\S]*?)<\/script>[\s\S]*?<\/body>/);
   if (scriptMatch) {
     eval(scriptMatch[1]);
-    console.log('✅ Top-level script executes cleanly with zero errors');
+    console.log('[PASS] Top-level script executes cleanly with zero errors');
   }
   if (fs.existsSync('src/main.js')) {
-    console.log('✅ Modular application architecture verified (src/main.js present)');
+    console.log('[PASS] Modular application architecture verified (src/main.js present)');
   }
 
   console.log('\n--- [2/3] Checking api/evaluate.js DeepSeek Model ---');
   const evaluateJs = fs.readFileSync('api/evaluate.js', 'utf8');
   if (evaluateJs.includes('deepseek-chat')) {
-    console.log('✅ Model set to deepseek-chat');
+    console.log('[PASS] Model set to deepseek-chat');
   } else {
-    console.error('❌ api/evaluate.js does not use deepseek-chat');
+    console.error('[FAIL] api/evaluate.js does not use deepseek-chat');
     process.exit(1);
   }
 
   console.log('\n--- [3/4] Checking dist/ build integrity ---');
   if (fs.existsSync('dist/index.html')) {
-    console.log('✅ Production bundle dist/index.html exists');
+    console.log('[PASS] Production bundle dist/index.html exists');
   } else {
-    console.error('❌ dist/index.html missing');
+    console.error('[FAIL] dist/index.html missing');
     process.exit(1);
   }
 
@@ -179,15 +179,15 @@ if (targetUrl) {
   if (fs.existsSync('api/stats.js')) {
     const statsJs = fs.readFileSync('api/stats.js', 'utf8');
     if (statsJs.includes('SUPABASE_SERVICE_ROLE_KEY') && statsJs.includes('user_activity')) {
-      console.log('✅ api/stats.js uses SUPABASE_SERVICE_ROLE_KEY and queries user_activity');
+      console.log('[PASS] api/stats.js uses SUPABASE_SERVICE_ROLE_KEY and queries user_activity');
     } else {
-      console.error('❌ api/stats.js missing SUPABASE_SERVICE_ROLE_KEY or user_activity logic');
+      console.error('[FAIL] api/stats.js missing SUPABASE_SERVICE_ROLE_KEY or user_activity logic');
       process.exit(1);
     }
   } else {
-    console.error('❌ api/stats.js missing');
+    console.error('[FAIL] api/stats.js missing');
     process.exit(1);
   }
 
-  console.log('\n🎉 ALL BASELINE SMOKE TESTS PASSED!\n');
+  console.log('\nALL BASELINE SMOKE TESTS PASSED.\n');
 }

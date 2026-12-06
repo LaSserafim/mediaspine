@@ -1,4 +1,4 @@
-// Vercel Serverless Function — User Activity Recorder & Session Synchronizer
+// Vercel Serverless Function: User Activity Recorder & Session Synchronizer
 // Securely records Google OAuth sign-in activity into Supabase using SUPABASE_SERVICE_ROLE_KEY.
 // Determines weekly active status (minimum 1 session in the last 7 days).
 
